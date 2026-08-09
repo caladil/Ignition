@@ -1,0 +1,27 @@
+# Athena keeps its ticket lock files next to the tickets themselves. They are
+# per-process and must never be committed or deleted by hand (SPEC-04 §2.1).
+.athena/tickets/*.lock
+
+# Tickets themselves ARE committed by default, so the decisions a project has
+# taken travel with the repository and a teammate's cold session can read
+# them. If this project's decision log should stay local instead, uncomment
+# the next line.
+# .athena/
+
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# A library crate does not commit its lockfile (it is resolved by the
+# downstream binary). Remove this line if Ignition ever ships a binary.
+Cargo.lock
+
+# Agent scratch. Claude Code creates throwaway git worktrees under
+# .claude/worktrees/ when it runs isolated background agents; they are
+# per-session and must never reach history.
+.claude/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp

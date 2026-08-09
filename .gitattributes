@@ -1,0 +1,15 @@
+# Line endings are load-bearing for Athena, not cosmetic.
+#
+# Ticket files and `.athena/resume-state.md` are parsed byte-for-byte, and
+# `athena suspend` guarantees the agent-authored body of the resume state
+# survives a refresh *byte-identically*. Git's autocrlf on Windows rewrites
+# line endings on checkout, so a repository shared between a Windows machine
+# and a macOS or Linux one would silently break that guarantee and produce
+# whole-file diffs on every sync.
+#
+# Pinning to LF in the repository makes the bytes the same everywhere.
+* text=auto eol=lf
+
+# The files Athena itself parses. Explicit, so a future edit to the line
+# above cannot quietly unpin them.
+*.md text eol=lf

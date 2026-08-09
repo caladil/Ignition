@@ -1,0 +1,8 @@
+# Compile-time locked fragment for `examples/daemon.rs` (ticket `edf5a4` D).
+#
+# `license_tier` is fixed by the application and cannot be moved by the
+# user's config file or `<APP>_` environment variables. Its sibling
+# `poll_seconds`, in the *same* [daemon] table, is not named here, so it stays
+# the user's to set — locking is per-leaf, not per-table (SPEC-01 §3.1).
+[daemon]
+license_tier = "enterprise"
