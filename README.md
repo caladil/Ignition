@@ -1,5 +1,17 @@
 # Ignition
 
+> **This is a personal library, published as-is.**
+>
+> Ignition exists to serve my own projects, which depend on it as a public git
+> dependency. You're welcome to read it, fork it, or copy from it under the MIT
+> licence — but please don't expect support, releases on any schedule, or a
+> stable API. It changes when my projects need it to change, and version numbers
+> track that, not anyone else's upgrade path.
+>
+> This repository is a generated snapshot of a private development repo. Issues
+> and pull requests opened here aren't monitored, and anything committed to it
+> is overwritten by the next publish. If you want to build on it, fork it.
+
 An opinionated Rust library for the foundational plumbing every desktop and CLI
 application re-needs: **layered configuration**, **structured logging**,
 **self-update**, and a **standard CLI surface**.
