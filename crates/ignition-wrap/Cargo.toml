@@ -1,0 +1,41 @@
+[package]
+name = "ignition-wrap"
+description = "Wrapping a 32-byte key to a post-quantum public key (X-Wing through HPKE: HKDF-SHA256, AES-256-GCM) and opening it again; key ids, a self-lock, and every refusal named. Mechanism only, no I/O but the system's randomness (ADR-004)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+# 0.15.2 exactly: X-Wing (`XWingRejectNonContrib`, KEM 0x647a) through HPKE.
+# Unaudited by its own account, so it is pinned and held to the X-Wing draft's
+# vectors, the HPKE-PQ vectors and our own frozen ones (tests/). Only what the
+# suite needs (`x25519` is where hpke gates X-Wing), no ChaCha, no `getrandom` (we draw the
+# randomness ourselves, so a failed generator is an error, never a panic).
+hpke = { version = "=0.15.2", default-features = false, features = ["alloc", "aes", "hkdfsha2", "mlkem", "x25519"] }
+# A failed draw returns an error. A WebAssembly build enables `wasm_js` in its
+# own crate, never here: a library must not choose the backend.
+getrandom = "0.4"
+# The low-order check on a public key's X25519 half (`PublicKey::from_bytes`).
+x25519-dalek = "3"
+hkdf = "0.12"
+sha2 = "0.10"
+aes-gcm = "0.10"
+base64 = "0.22"
+zeroize = "1"
+thiserror = "2"
+
+[dev-dependencies]
+# The draft's own list of low-order X25519 points, so the refusal is tested
+# against a list this crate didn't write.
+curve25519-dalek = "5"
+# The HPKE-PQ vectors use ChaCha20-Poly1305; only the tests need it.
+hpke = { version = "=0.15.2", default-features = false, features = ["alloc", "aes", "chacha", "hkdfsha2", "mlkem", "x25519"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+ignition-guard = { path = "../ignition-guard" }
+
+[lints]
+workspace = true

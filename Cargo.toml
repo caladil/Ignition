@@ -27,10 +27,10 @@ axi = ["dep:serde_json"]
 # list. `ignition-guard` is the workspace's own build check and is never
 # published or depended on by a consumer.
 [workspace]
-members = [".", "crates/ignition-tls", "crates/ignition-age", "crates/ignition-guard"]
+members = [".", "crates/ignition-tls", "crates/ignition-age", "crates/ignition-wrap", "crates/ignition-guard"]
 
 [workspace.package]
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 license = "MIT"
 authors = ["Joel Lindell"]

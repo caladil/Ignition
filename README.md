@@ -59,7 +59,7 @@ text and does no I/O; nothing ever prompts.
 
 ## Post-quantum crates
 
-Two crates live beside `ignition` in this repository, with dependencies of
+Three crates live beside `ignition` in this repository, with dependencies of
 their own so `ignition` keeps its small list:
 
 **`ignition-tls`** — the one place an application makes a TLS connection:
@@ -73,15 +73,21 @@ calls so that nothing else in it builds a TLS config.
 or post-quantum (`mlkem768x25519`), and tell the two apart by a file's header.
 `age` is pinned exactly and tested in both directions against Go age 1.4.
 
+**`ignition-wrap`** — wrap a 32-byte key to a post-quantum public key (X-Wing
+through HPKE, with HKDF-SHA256 and AES-256-GCM) and open it again: key ids, a
+self-lock, and every refusal named. `hpke` is pinned exactly and held to
+X-Wing's vectors, the HPKE-PQ vector and its own frozen ones.
+
 ## Install
 
 Each crate is consumed as a git dependency, pinned to a tag:
 
 ```toml
 [dependencies]
-ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.1" }
-ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.1" }
-ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.1" }
+ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
+ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
+ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
+ignition-wrap = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
 ```
 
 For `ignition::axi`, turn its feature on: `features = ["axi"]`. It is off by
