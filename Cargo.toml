@@ -2,16 +2,24 @@
 name = "ignition"
 version.workspace = true
 edition = "2024"
-description = "An opinionated personal Rust library for layered configuration and structured logging (tracing): the consumer owns its schema, Ignition owns the mechanics."
+description = "An opinionated personal Rust library for layered configuration, structured logging (tracing), self-update and an agent-shaped CLI surface: the consumer owns its schema, Ignition owns the mechanics."
 license = "MIT"
 authors = ["Joel Lindell"]
 repository = "https://github.com/caladil/Ignition"
 readme = "README.md"
-keywords = ["config", "logging", "toml", "tracing"]
-categories = ["config"]
+keywords = ["config", "logging", "toml", "tracing", "cli"]
+categories = ["config", "command-line-interface"]
 
 [lints]
 workspace = true
+
+# `axi` is off by default (ADR-005 §3): it is the one module that needs
+# `serde_json`, and a consumer that renders no agent-facing output (a GUI, a
+# daemon) should not pay for it. Features are additive, so anything on by
+# default here is forced on every consumer; off, each CLI opts in with
+# `features = ["axi"]`.
+[features]
+axi = ["dep:serde_json"]
 
 # The repository is a workspace (ADR-004): the root package stays `ignition`,
 # exactly as its consumers take it, and the post-quantum crates live beside it
@@ -22,7 +30,7 @@ workspace = true
 members = [".", "crates/ignition-tls", "crates/ignition-age", "crates/ignition-guard"]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 license = "MIT"
 authors = ["Joel Lindell"]
@@ -58,6 +66,9 @@ dirs = "6.0.0"
 # Ignition's own deep merge over `toml_edit` + `serde`, which also removes the
 # `figment::Error` that `ConfigError::Parse` leaked into the public API.
 serde = { version = "1.0.229", features = ["derive"] }
+# `--format json` for `ignition::axi` (ADR-005), behind the `axi` feature.
+# An ecosystem contract in ADR-003 §1.2's sense: JSON is what serde speaks.
+serde_json = { version = "1.0.145", optional = true }
 thiserror = "2.0.19"
 toml_edit = { version = "0.25.13", features = ["serde"] }
 tracing = "0.1.44"
@@ -67,6 +78,12 @@ tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["fmt"] }
 
 [dev-dependencies]
+# Ignition's own tests always build with `axi` on (ADR-005 §3): a dev-dependency
+# on this package itself unifies the feature into every test, example and
+# doctest build, so `cargo test --workspace` covers the module with no flag,
+# while `cargo clippy --all-targets` still lints the library without it.
+ignition = { path = ".", features = ["axi"] }
+serde_json = "1.0.145"
 tempfile = "3.27.0"
 # `figment`'s `Jail` test harness went with it (d4f4bb A): env layering is now
 # tested through `Loader::env_vars`, an injected map, which needs no dependency

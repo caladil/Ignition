@@ -14,11 +14,13 @@
 
 An opinionated Rust library for the foundational plumbing every desktop and CLI
 application re-needs: **layered configuration**, **structured logging**,
-**self-update**, and a **standard CLI surface**.
+**self-update**, a **standard CLI surface**, and the **agent-facing output** a
+command line built for AI agents prints.
 
-The design principle across all four: **you own the *what* — your config schema,
-your switches, your binary list. Ignition owns the *how* — loading, layering,
-platform paths, rotation, graceful degradation, install mechanics.**
+The design principle across all of them: **you own the *what* — your config
+schema, your switches, your binary list, your verbs. Ignition owns the *how* —
+loading, layering, platform paths, rotation, graceful degradation, install
+mechanics, the shape of what a CLI prints.**
 
 ## What it does
 
@@ -46,6 +48,15 @@ repository, with Windows self-replacement handled. You supply the binary list.
 `update`) where each command is spelled as a verb, a flag, both, or switched off
 entirely, composing alongside your own arguments.
 
+**`ignition::axi`** (feature `axi`) — what a command line built for agents
+prints, after the ten AXI principles (Kun Chen, *AXI: Agent eXperience
+Interface*): failures on stderr as `error[<kind>]: <message>` with numbered
+`help[n]:` next steps, one exit-code table (0 ok, 1 runtime, 2 usage, 3 not
+found, 4 auth, 5 unreachable), `kebab-case` kinds, listings that open with a
+count and say how much they held back, `--format json` as exactly one
+document, and clap's parse errors as `error[usage]` with exit 2. It renders
+text and does no I/O; nothing ever prompts.
+
 ## Post-quantum crates
 
 Two crates live beside `ignition` in this repository, with dependencies of
@@ -68,10 +79,13 @@ Each crate is consumed as a git dependency, pinned to a tag:
 
 ```toml
 [dependencies]
-ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.0" }
-ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.0" }
-ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.0" }
+ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.1" }
+ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.1" }
+ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.1" }
 ```
+
+For `ignition::axi`, turn its feature on: `features = ["axi"]`. It is off by
+default because it is the one module that needs `serde_json`.
 
 ## Quick start
 
@@ -101,9 +115,10 @@ forced on every consumer downstream — so dependencies are pulled in with
 `default-features = false` and an explicit feature list. Colored and wrapped
 help output, for instance, is left as your opt-in rather than imposed here.
 
-Version `0.4.0` adds `ignition-tls` and `ignition-age`; the `ignition` crate
-is unchanged from `0.3.0`, which replaced `figment` with an in-house config
-merge and dropped several dependencies.
+Version `0.4.1` adds `ignition::axi`, behind its feature; without it,
+`ignition` is what `0.4.0` was. `0.4.0` added `ignition-tls` and
+`ignition-age`, and `0.3.0` replaced `figment` with an in-house config merge
+and dropped several dependencies.
 
 ## License
 

@@ -16,10 +16,16 @@
 //! * [`cli`] — a standard CLI surface (help / version / update) built on
 //!   [`clap`], where each command is spelled as a verb, a flag, both, or off,
 //!   and the consumer composes its own arguments alongside (`docs/ADR-002`).
+//! * `axi` (feature `axi`) — how a command line built for agents reports
+//!   results, refusals and next steps: `error[<kind>]` with numbered
+//!   `help[n]:` lines, one exit-code table, listings that state their count
+//!   and truncation, `--format json`, and clap's errors as `error[usage]`
+//!   (`docs/ADR-005`, `docs/SPEC-03`).
 //!
-//! The design principle across all three: **the consumer owns the *what* (its
-//! schema, its switches, its binary list); Ignition owns the *how* (loading,
-//! layering, paths, rotation, degradation, install mechanics).** Ignition is
+//! The design principle across all of them: **the consumer owns the *what* (its
+//! schema, its switches, its binary list, its verbs); Ignition owns the *how*
+//! (loading, layering, paths, rotation, degradation, install mechanics, the
+//! shape of what a CLI prints).** Ignition is
 //! the holding ground for the maintainer's opinions on how Rust systems should
 //! work — see `docs/ADR-001` (foundations) and `docs/ADR-002` (charter
 //! widening), with the per-subsystem contracts in `docs/SPEC-*`.
@@ -41,6 +47,8 @@
 //! tracing::info!("started");
 //! ```
 
+#[cfg(feature = "axi")]
+pub mod axi;
 pub mod cli;
 pub mod config;
 pub mod logging;
