@@ -46,13 +46,31 @@ repository, with Windows self-replacement handled. You supply the binary list.
 `update`) where each command is spelled as a verb, a flag, both, or switched off
 entirely, composing alongside your own arguments.
 
+## Post-quantum crates
+
+Two crates live beside `ignition` in this repository, with dependencies of
+their own so `ignition` keeps its small list:
+
+**`ignition-tls`** — the one place an application makes a TLS connection:
+rustls on aws-lc-rs with the hybrid key exchange `X25519MLKEM768` first or
+alone, clients trusting the platform, Mozilla's roots, given roots or one
+pinned key, a self-signed pair minted for a private network, ureq agents
+(feature `ureq`), and `forbidden_uses`, a build rule your workspace's own test
+calls so that nothing else in it builds a TLS config.
+
+**`ignition-age`** — encrypt to an age key and open again, classical (X25519)
+or post-quantum (`mlkem768x25519`), and tell the two apart by a file's header.
+`age` is pinned exactly and tested in both directions against Go age 1.4.
+
 ## Install
 
-Ignition is consumed as a git dependency, pinned to a tag:
+Each crate is consumed as a git dependency, pinned to a tag:
 
 ```toml
 [dependencies]
-ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.3.0" }
+ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.0" }
+ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.0" }
+ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.0" }
 ```
 
 ## Quick start
@@ -83,8 +101,9 @@ forced on every consumer downstream — so dependencies are pulled in with
 `default-features = false` and an explicit feature list. Colored and wrapped
 help output, for instance, is left as your opt-in rather than imposed here.
 
-Version `0.3.0` is a breaking release: it replaces `figment` with an in-house
-config merge and drops several dependencies.
+Version `0.4.0` adds `ignition-tls` and `ignition-age`; the `ignition` crate
+is unchanged from `0.3.0`, which replaced `figment` with an in-house config
+merge and dropped several dependencies.
 
 ## License
 

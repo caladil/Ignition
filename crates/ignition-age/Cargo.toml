@@ -1,0 +1,24 @@
+[package]
+name = "ignition-age"
+description = "Encrypting a file to an age key and opening it again, classical (X25519) or post-quantum (mlkem768x25519, X-Wing), and telling the two apart by a file's header. Readers and writers in, no I/O of its own (ADR-004)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+# 0.13.0 exactly: post-quantum keys (`age::pq`), on `hpke` and `x-wing`, which
+# are unaudited by their own account. So it is pinned, and tested both ways
+# against Go age 1.4 (`tests/go_age.rs`). `legacy` (its default) still
+# encrypts to X25519, so a consumer can keep its old key until it switches.
+age = { version = "=0.13.0", default-features = true }
+sha2 = "0.10"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+ignition-guard = { path = "../ignition-guard" }
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "ignition-guard"
+description = "The workspace's own build check: a test in each published crate calls it so that no name of the maintainer's environment reaches the public mirror (ADR-004). Never a consumer's dependency."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints]
+workspace = true

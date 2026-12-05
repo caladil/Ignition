@@ -1,0 +1,43 @@
+[package]
+name = "ignition-tls"
+description = "The one place an application makes a TLS connection: post-quantum key exchange (X25519MLKEM768) on aws-lc-rs for every client and server, the certificate pin, minting a self-signed pair, the ureq adapter, and the build rule that keeps every other TLS config out of a workspace (ADR-004)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+base64 = "0.22"
+sha2 = "0.10"
+# aws-lc-rs as the one TLS provider: `ring` has no ML-KEM. It is passed to
+# every builder rather than installed as a process default, so there is no
+# global state and no `builder()` to panic. 0.23.48 or later puts
+# X25519MLKEM768 first in its default groups.
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "std", "logging", "tls12"] }
+rustls-pemfile = "2"
+rustls-platform-verifier = "0.7"
+# Mozilla's roots, for `Trust::WebRoots`.
+webpki-roots = "1"
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
+time = "0.3"
+thiserror = "2"
+# The HTTP client adapter: every ureq agent in a consuming workspace is built
+# here, because ureq 2's own default names ring's provider.
+ureq = { version = "2.12", default-features = false, features = ["tls"], optional = true }
+
+# `prebuilt-nasm`: aws-lc-rs builds on Windows without a NASM install. Only
+# there, so no other platform's consumer has a feature forced on it.
+[target.'cfg(windows)'.dependencies]
+aws-lc-rs = { version = "1", features = ["prebuilt-nasm"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+ignition-guard = { path = "../ignition-guard" }
+
+[features]
+default = ["ureq"]
+ureq = ["dep:ureq"]
+
+[lints]
+workspace = true
