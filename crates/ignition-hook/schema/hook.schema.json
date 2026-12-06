@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ignition-hook:contract:1",
+  "title": "ignition-hook documents, contract 1",
+  "description": "Every document a hook run reads or writes: the arguments document a hook receives (input), the runner's run file (run), what the hook hands back (result, with its closing question, then_asks) and how it ended (exit). Validate against one of $defs. A runner holds a document to these rules and to two the schema can't state: a path is absolute on the computer that runs the hook, and a closing question's values are each given once with `recommended` one of them. A runner reads a result whose closing question breaks its rules as a result without that question, and says so.",
+  "$defs": {
+    "line": {
+      "description": "One line: not blank, no control characters.",
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f]*$"
+    },
+    "path": {
+      "description": "An absolute path: starting `/`, a drive (`C:\\` or `C:/`) or `\\\\` (a share). No NUL.",
+      "type": "string",
+      "pattern": "^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)[^\\u0000]*$"
+    },
+    "input": {
+      "description": "input.json: what a hook receives. Its path is in the environment variable IGNITION_HOOK_INPUT.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "run", "hook", "label", "says", "agent", "result"],
+      "properties": {
+        "contract": { "description": "The documents' version.", "const": 1 },
+        "run": { "description": "The run's id, as the host names it.", "$ref": "#/$defs/line", "maxLength": 64 },
+        "hook": {
+          "description": "The hook's name: lowercase letters, digits and hyphens, not starting with a hyphen.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "label": { "description": "The hook's button words.", "$ref": "#/$defs/line", "maxLength": 80 },
+        "says": {
+          "description": "What the hook does, in plain words. May run to several lines.",
+          "type": "string",
+          "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$"
+        },
+        "agent": { "description": "Who asked for the run.", "$ref": "#/$defs/line", "maxLength": 120 },
+        "reason": { "description": "Why, if the asker said.", "$ref": "#/$defs/line", "maxLength": 200 },
+        "folder": { "description": "The folder the script starts in; without it, the run folder.", "$ref": "#/$defs/path" },
+        "args": {
+          "description": "The hook's arguments, each a string.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+          "additionalProperties": { "type": "string", "pattern": "^[^\\u0000]*$" }
+        },
+        "result": { "description": "Where the hook writes its result.", "$ref": "#/$defs/path" },
+        "exe": { "description": "The host's own executable, for a hook that calls back into it.", "$ref": "#/$defs/path" },
+        "state": { "description": "What the hook's last run handed back as its state.", "type": "object" }
+      }
+    },
+    "run": {
+      "description": "run.json: what the runner runs, and the host's own extras.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "script"],
+      "properties": {
+        "contract": { "const": 1 },
+        "script": {
+          "description": "The run script's file name in the run folder.",
+          "type": "string",
+          "pattern": "^[^/\\\\:\\u0000]+\\.[pP][sS]1$"
+        },
+        "host": { "description": "The host's own extras; the runner carries them and never reads them.", "type": "object" }
+      }
+    },
+    "result": {
+      "description": "result.json: what a hook hands back. Every field may be left out or null.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "description": "What it did, in words. A host may cut it at 16,000 characters.", "type": ["string", "null"] },
+        "data": { "description": "Any JSON, for an asker that reads data." },
+        "follow_up": {
+          "description": "Steps still to do. A host passes on the first 9 that aren't blank.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "then_asks": {
+          "description": "A closing question about what the run actually did.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/then_asks" }]
+        },
+        "state": { "description": "State for the host to keep and hand to the hook's next run.", "type": ["object", "null"] }
+      }
+    },
+    "then_asks": {
+      "description": "A closing question: one option chosen, and a note unless notes is false.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "options"],
+      "properties": {
+        "title": { "$ref": "#/$defs/line", "maxLength": 120 },
+        "options": {
+          "description": "[value, label] pairs. Each value given once.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              { "$ref": "#/$defs/line" },
+              { "$ref": "#/$defs/line", "maxLength": 120 }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "recommended": { "description": "One of the values.", "type": "string" },
+        "notes": { "description": "Whether a note may be added; true unless false.", "type": "boolean" }
+      }
+    },
+    "exit": {
+      "description": "exit.json: how the run ended, written whole and last.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exit"],
+      "properties": {
+        "exit": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "ignition-hook"
+description = "The portable part of a hook runner: the arguments document a PowerShell 7 hook receives, the run folder, launching the script out of process with the Ignition.Hooks module imported, and reading what it hands back. One JSON Schema for both documents, and a conformance suite every consumer can run (ADR-004 §3.5)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# `conformance` is off by default: it is the one part that needs a JSON Schema
+# validator, and only a consumer's tests run it (`features = ["conformance"]`
+# under `[dev-dependencies]`).
+[features]
+conformance = ["dep:jsonschema"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+# The suite's validator. No network or file resolving: the schema is one file
+# with nothing external to fetch.
+jsonschema = { version = "0.64", default-features = false, optional = true }
+
+[dev-dependencies]
+# The crate's own tests always build with `conformance` on, the pattern
+# `ignition` uses for `axi`.
+ignition-hook = { path = ".", features = ["conformance"] }
+tempfile = "3.27.0"
+ignition-guard = { path = "../ignition-guard" }
+
+[lints]
+workspace = true

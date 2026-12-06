@@ -78,20 +78,49 @@ through HPKE, with HKDF-SHA256 and AES-256-GCM) and open it again: key ids, a
 self-lock, and every refusal named. `hpke` is pinned exactly and held to
 X-Wing's vectors, the HPKE-PQ vector and its own frozen ones.
 
+## The hook runner
+
+**`ignition-hook`** — the portable part of running a hook: a PowerShell 7
+script a program runs for a person, out of process, where they can watch it.
+The hook's arguments as one JSON document (its path in `IGNITION_HOOK_INPUT`),
+with the old per-argument environment variables kept under a prefix the host
+chooses; a run folder (the run script, the arguments, how it ended); the run
+script composed from the module, the host's own library and the hook;
+launching `pwsh` with a seam for what only the host knows; and reading the result it
+hands back (text, data, follow-up steps, a closing question, state). Anything
+not valid is refused with its field named. It works on Windows, Linux and
+macOS.
+
+**`Ignition.Hooks`** (`crates/ignition-hook/powershell`) — the PowerShell
+module every hook imports, versioned with the workspace: a step, its detail,
+done or why it stopped; the arguments; one result; finding a tool; and a JSON
+command line read as objects, including the document a command prints beside
+a failure. The crate carries its files and installs them
+into the user's module folder; `packaging/deb/build.sh` packages it for Debian.
+
+One JSON Schema (`crates/ignition-hook/schema/hook.schema.json`) describes
+every document, and the feature `conformance` runs sample hooks under real
+`pwsh` and checks what they leave against it, so a consumer can prove its
+runner, module and schema agree at the tag it pins.
+
 ## Install
 
 Each crate is consumed as a git dependency, pinned to a tag:
 
 ```toml
 [dependencies]
-ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
-ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
-ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
-ignition-wrap = { git = "https://github.com/caladil/Ignition", tag = "v0.4.2" }
+ignition = { git = "https://github.com/caladil/Ignition", tag = "v0.4.3" }
+ignition-tls = { git = "https://github.com/caladil/Ignition", tag = "v0.4.3" }
+ignition-age = { git = "https://github.com/caladil/Ignition", tag = "v0.4.3" }
+ignition-wrap = { git = "https://github.com/caladil/Ignition", tag = "v0.4.3" }
+ignition-hook = { git = "https://github.com/caladil/Ignition", tag = "v0.4.3" }
 ```
 
 For `ignition::axi`, turn its feature on: `features = ["axi"]`. It is off by
 default because it is the one module that needs `serde_json`.
+
+`ignition-hook`'s conformance suite needs `features = ["conformance"]`, which
+only a consumer's tests should turn on.
 
 ## Quick start
 

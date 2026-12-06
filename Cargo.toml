@@ -22,15 +22,16 @@ workspace = true
 axi = ["dep:serde_json"]
 
 # The repository is a workspace (ADR-004): the root package stays `ignition`,
-# exactly as its consumers take it, and the post-quantum crates live beside it
-# under `crates/` with dependencies of their own, so `ignition` keeps its small
-# list. `ignition-guard` is the workspace's own build check and is never
+# exactly as its consumers take it, and the post-quantum crates and the hook
+# runner (`ignition-hook`, ADR-004 §3.5) live beside it under `crates/` with
+# dependencies of their own, so `ignition` keeps its small list.
+# `ignition-guard` is the workspace's own build check and is never
 # published or depended on by a consumer.
 [workspace]
-members = [".", "crates/ignition-tls", "crates/ignition-age", "crates/ignition-wrap", "crates/ignition-guard"]
+members = [".", "crates/ignition-tls", "crates/ignition-age", "crates/ignition-wrap", "crates/ignition-hook", "crates/ignition-guard"]
 
 [workspace.package]
-version = "0.4.2"
+version = "0.4.3"
 edition = "2024"
 license = "MIT"
 authors = ["Joel Lindell"]
